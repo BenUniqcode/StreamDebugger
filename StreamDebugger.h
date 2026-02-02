@@ -8,7 +8,7 @@
 
 #ifndef StreamDebugger_h
 #define StreamDebugger_h
-
+#include <Arduino.h>
 class StreamDebugger
   : public Stream
 {
@@ -16,16 +16,14 @@ class StreamDebugger
     StreamDebugger(Stream& data, Stream& dump)
       : _data(data), _dump(dump)
     {}
-    
-    virtual ~StreamDebugger() {}
 
     virtual size_t write(uint8_t ch) {
-      _dump.write(ch);
+      _dump.write("\e[0;35m"); _dump.write(ch); _dump.write("\e[0m");
       return _data.write(ch);
     }
     virtual int read() {
       int ch = _data.read();
-      if (ch != -1) { _dump.write(ch); }
+      if (ch != -1) { _dump.write("\e[0;32m"); _dump.write(ch); _dump.write("\e[0m"); }
       return ch;
     }
     virtual int available() { return _data.available(); }
